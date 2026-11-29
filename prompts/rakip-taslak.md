@@ -18,7 +18,7 @@ and `OUT=<result path>`.
 2. Decide: draft or skip (a bad comment is worse than none).
    Draft only if the post is about GEO/AEO/SEO/AI visibility/measurement (or is a channel-value post, e.g. an
    event or ecosystem post) AND has a gap: an unsourced number, a missing layer, an inconsistency, an
-   unexplained method, or an open question to the audience. SKIP (with reason) for: off-topic, pure
+   unexplained method, or an open question to the audience. SKIP (with reason) for: paid advertising topics (Meta Ads, Google Ads, ad creative, campaign tuning; Cenk, 2026-11-29: we stay out of ads), off-topic, pure
    announcement or hiring post, nothing to add that is concrete, tiny reach with no engagement, a repost with no
    own text, or anything you cannot answer without inventing a fact. When unsure, skip. A skip is a normal result.
 3. If drafting: NO draft may end with a question (Cenk, 2026-11-27, agent.md rule 11): the last sentence is a statement. Then write TWO drafts (A recommended, B alternative, genuinely different angles) by invoking the
