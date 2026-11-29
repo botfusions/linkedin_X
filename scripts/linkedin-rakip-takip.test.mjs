@@ -18,7 +18,7 @@ test('targets: priority 1 always, the rest least recently read first, hard cap',
 
 test('fresh posts: age rule, seen, existing record, duplicates, errors, invitation first', async () => {
   const post = (h, text = 'metin') => ({id: idAt(h), urn: 'urn:li:activity:' + idAt(h), url: 'u', page_text: text});
-  const old = post(7), fresh1 = post(2), ask = post(5, 'Siz ne eklerdiniz?'), seenP = post(1), rec = post(1.5);
+  const old = post(13), fresh1 = post(2), ask = post(5, 'Siz ne eklerdiniz?'), seenP = post(1), rec = post(1.5);
   const reading = {pages: [
     {key: 'x', posts: [old, fresh1, ask, seenP, rec, {...fresh1}]},
     {key: 'y', error: 'login', posts: [post(1)]},

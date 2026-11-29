@@ -9,8 +9,8 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const H = 3600e3;
-export const MAX_AGE_H = Number(process.env.RAKIP_MAX_SAAT || 6); // Cenk's rule: visibility drops after ~6 h
-export const MAX_PAGES = 12;
+export const MAX_AGE_H = Number(process.env.RAKIP_MAX_SAAT || 12); // Cenk 2026-11-30: no comments on posts older than 12 h (was 6 h)
+export const MAX_PAGES = 25; // all live targets every round (Cenk 2026-11-30: check everyone each round); a 12-page read took 2.5-3.7 min
 export const TARGETS = 'data/rakip-takip/hedefler.json';
 export const SEEN = 'data/rakip-takip/durum/gorulen.json';
 export const READ = 'data/rakip-takip/durum/okunan.json';

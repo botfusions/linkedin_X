@@ -25,7 +25,7 @@ const html = (await c('DOM.getOuterHTML', {nodeId: doc.root.nodeId})).outerHTML;
 const ids = [...new Set([...html.matchAll(/urn:li:activity:(\d{15,25})/g)].map((m) => m[1]))]
   .sort((a, b) => (BigInt(b) > BigInt(a) ? 1 : -1)).slice(0, 6);
 const now = Date.now();
-const fresh = ids.filter((id) => (now - Number(BigInt(id) >> 22n)) / 3600e3 <= 8).slice(0, 2);
+const fresh = ids.filter((id) => (now - Number(BigInt(id) >> 22n)) / 3600e3 <= 12).slice(0, 2);
 return {ids: ids.length, fresh};
 ```
    Only `activity` ids; ignore `share` and `ugcPost` ids (they are the same posts under other ids).
@@ -44,4 +44,4 @@ return {ids: ids.length, fresh};
 - A page is gone: `error: "gone"`, continue.
 - Any other failure: `error: "<one short sentence>"`, continue.
 - Never write anything from outside the page into `OUT`. Never read any file other than `WATCH`.
-- Take at most the first 12 targets of `WATCH`.
+- Take at most the first 25 targets of `WATCH`.
