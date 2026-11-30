@@ -11,6 +11,7 @@ Browser: BrowserOS Neo MCP, its `run` tool. The Default profile is signed in to 
 account; posts are public, so that is enough. Open your own tab per URL and close it after. Neo's
 `page.evaluate` does not exist: read the DOM with raw CDP (`page.cdp(method, paramsJson)`).
 One `run` call is capped at 30 s: handle about 4 targets per call.
+Tab limit: at most 6 tabs open at once; close each tab as soon as its page is read; read targets in batches of 6 or fewer, closing a batch before opening the next (agent.md, Cenk 2026-11-30).
 
 ## Steps for each target (list page, then only the FRESH posts)
 1. `const p = await browser.open(url)`; `await p.waitForTime(4000)`. For `kind: "company"` also

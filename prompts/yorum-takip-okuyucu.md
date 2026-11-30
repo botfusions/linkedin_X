@@ -11,6 +11,7 @@ Inputs (first lines of the prompt): `WATCH=<path>` (JSON array from `node script
 Browser: BrowserOS Neo MCP, its `run` tool. The Default profile is signed in to Cenk's SECOND
 account; comments are public, so that is enough. Open your own tab for each URL and close it after.
 Neo's `page.evaluate` does not exist; read the DOM with raw CDP (`page.cdp(method, paramsJson)`).
+Tab limit: at most 6 tabs open at once; close each tab as soon as its page is read; read targets in batches of 6 or fewer, closing a batch before opening the next (agent.md, Cenk 2026-11-30).
 
 ## Steps
 1. Read `WATCH`. Take at most 10 items (the list is already newest first).
