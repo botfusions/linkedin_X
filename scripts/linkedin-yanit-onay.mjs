@@ -16,6 +16,7 @@ const DIR = path.resolve('data/yanit-onay');
 const MAX_AGE_MS = 72 * 3600e3; // Cenk's rule: older than 72 h gets no reply
 const THREAD_CAP = 2; // never more than 2 replies to one commenter under one post
 const DEFAULT_APPROVER = 6030287709;
+const GATEWAY_BOT = 'aifatura_bot'; // the bot the Hermes gateway polls for qy:/qr: presses
 const LIVE = ['published', 'publishing', 'needs_verification']; // may have gone out: they all count
 
 // LinkedIn ids are snowflakes: the top bits are the creation time in ms.
@@ -171,6 +172,9 @@ async function main() {
   if (i < 0) throw new Error('usage: --request <file.json> | --callback');
   const token = process.env.TELEGRAM_ENGAGEMENT_BOT_TOKEN, chat = process.env.TELEGRAM_ENGAGEMENT_CHAT_ID;
   if (!token || !chat) throw new Error('TELEGRAM_ENGAGEMENT_BOT_TOKEN / TELEGRAM_ENGAGEMENT_CHAT_ID eksik.');
+  // Buttons only work on the bot the Hermes gateway polls; a message from any other bot is a dead button (2026-12-01).
+  const bot = (await tg(token, 'getMe', {})).username;
+  if (bot !== GATEWAY_BOT) throw new Error(`Yanlış bot: ${bot}. Düğmeleri yalnız ${GATEWAY_BOT} dinliyor; ~/.hermes/profiles/linkedin/.env içindeki TELEGRAM_BOT_TOKEN'ı ver.`);
   const {randomBytes} = await import('node:crypto');
   const out = await withLock(() => request(process.argv[i + 1], {
     send: (text, reply_markup) => tg(token, 'sendMessage', {chat_id: chat, text, reply_markup}),
