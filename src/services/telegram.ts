@@ -49,6 +49,19 @@ export async function sendTelegramMessage(text: string): Promise<void> {
  * Tanimli degilse mesaj GONDERILMEZ ve hata kanalina DUSMEZ; yalnizca
  * konsola uyari yazilir. Boylece yanlislikla n8n kanalina tasma olmaz.
  */
+/** The bot the Hermes gateway polls; buttons sent from any other bot are dead (2026-12-01). */
+export const GATEWAY_BOT = "aifatura_bot";
+
+/** Throws unless the engagement token belongs to the gateway bot. Call before sending approval buttons. */
+export async function assertGatewayBot(): Promise<void> {
+  const token = process.env.TELEGRAM_ENGAGEMENT_BOT_TOKEN || "";
+  if (!token) throw new Error("TELEGRAM_ENGAGEMENT_BOT_TOKEN eksik.");
+  const bot = (await axios.get(`https://api.telegram.org/bot${token}/getMe`, { timeout: 20000 })).data?.result?.username;
+  if (bot !== GATEWAY_BOT) {
+    throw new Error(`Yanlış bot: ${bot}. Düğmeleri yalnız ${GATEWAY_BOT} dinliyor; ~/.hermes/profiles/linkedin/.env içindeki TELEGRAM_BOT_TOKEN'ı ver.`);
+  }
+}
+
 export async function sendEngagementMessage(text: string, replyMarkup?: object): Promise<boolean> {
   const token = process.env.TELEGRAM_ENGAGEMENT_BOT_TOKEN || "";
   const chatId = process.env.TELEGRAM_ENGAGEMENT_CHAT_ID || "";

@@ -25,7 +25,7 @@ import {
   CANONICAL_SOURCE_PATH,
   type CommentDraft,
 } from "./services/comment_writer.js";
-import { sendEngagementMessage } from "./services/telegram.js";
+import { assertGatewayBot, sendEngagementMessage } from "./services/telegram.js";
 
 dotenv.config();
 
@@ -227,6 +227,7 @@ export interface OnayIstegi {
 
 /** Writes the pending record, then sends the drafts with publish/reject buttons. */
 export async function onayIste(o: OnayIstegi): Promise<void> {
+  await assertGatewayBot(); // before the record: a wrong bot must leave nothing pending
   // Record first, then buttons: a press must always find its record.
   // The nonce ties each button to this exact record: an old message can never publish a newer draft.
   const nonce = await onayKaydiYaz(o);
