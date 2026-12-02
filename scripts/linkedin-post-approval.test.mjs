@@ -40,6 +40,16 @@ test('checkPost enforces length, hashtags and image type', () => {
   assert.throws(() => checkPost(TEXT, Buffer.from('GIF89a')));
 });
 
+test('checkPost accepts mp4 up to the 45 MB Telegram limit', () => {
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 32]), Buffer.from('ftypisom')]);
+  assert.equal(checkPost(TEXT, mp4), 'mp4');
+  assert.throws(() => checkPost(TEXT, Buffer.concat([mp4, Buffer.alloc(45 * 1024 * 1024)])), /45 MB/);
+});
+
+test('video receipt key does not collide with the daily slots', () => {
+  assert.equal(receiptKey('2026-12-02', 'video'), '2026-12-02-video');
+});
+
 test('stranger press is ignored and nothing runs', async () => {
   const s = setup();
   const out = await run(s, `py:${ID}:abcd1234`, press(`py:${ID}:abcd1234`, 1));

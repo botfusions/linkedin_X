@@ -1,6 +1,9 @@
 // Telegram-approved LinkedIn post publisher for Cenk's own profile.
 //
 // --request --captions <json with linkedin_personal> --image <png|jpg> [--slot 10|16] [--source-url <https url>]
+// --request --captions <json> --video <mp4 <= 45 MB>  (extra post, receipt <day>-video)
+//   The video is uploaded to LinkedIn at request time (the press window is 150 s); the press only
+//   creates the post. The same mp4 bytes go to Telegram (bot limit 50 MB), are hashed and posted.
 //   --source-url: after publishing, adds "Kaynak: <url>" as our first comment (shown in the approval message).
 //   Snapshots the text and image into data/post-onay/<id>/, writes a pending record and
 //   sends the image plus the full text with publish/reject buttons (py:/pr:<id>:<nonce>).
@@ -41,6 +44,10 @@ export function checkPost(text, image) {
   if ((text.match(/#[\p{L}\p{N}_]+/gu) || []).length > 3) throw new Error('En fazla 3 hashtag kullanılabilir.');
   const png = image.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   const jpeg = image[0] === 255 && image[1] === 216 && image[2] === 255;
+  if (image.subarray(4, 8).toString('latin1') === 'ftyp') {
+    if (image.length > 45 * 1024 * 1024) throw new Error('Video 45 MB sınırını aşıyor (Telegram önizleme sınırı).');
+    return 'mp4';
+  }
   if (!png && !jpeg) throw new Error('Yalnızca PNG veya JPEG görsel desteklenir.');
   if (image.length > 10 * 1024 * 1024) throw new Error('Görsel 10 MB sınırını aşıyor.');
   return png ? 'png' : 'jpg';
@@ -84,7 +91,7 @@ export async function handlePostCallback({cb, approverId, chatId, store, publish
   const key = receiptKey(day, rec.slot);
   const base = {day, slot:rec.slot || null, hash:rec.hash, source:'post-onay', record:p.id, image:snap.imagePath, createdAt:at};
   // Exclusive day receipt: blocks a second own post today from this path and from the trial script.
-  if (!(await store.claimDay(key, {...base, status:'posting'}))) return {reply: rec.slot ? `Bugünün ${rec.slot}:00 postu zaten yayınlandı ya da yayınlanıyor.` : 'Bugün zaten bir post yayınlandı ya da yayınlanıyor. Yarın tekrar basabilirsin.'};
+  if (!(await store.claimDay(key, {...base, status:'posting'}))) return {reply: rec.slot ? `Bugünün ${SLOTS.includes(rec.slot) ? `${rec.slot}:00` : rec.slot} postu zaten yayınlandı ya da yayınlanıyor.` : 'Bugün zaten bir post yayınlandı ya da yayınlanıyor. Yarın tekrar basabilirsin.'};
   // Mark before the call: a crash mid-publish must never lead to a second post.
   await store.write(p.id, {...rec, status:'publishing', decided_at:at});
   try {
@@ -141,7 +148,58 @@ const fileStore = {
   writeDay: (day, receipt) => atomicWrite(path.join(RECEIPTS, `${day}.json`), receipt),
 };
 
+// Video path: direct v2 API (the MCP has no video upload). Same expectedSub guard as the MCP path.
+async function liToken() {
+  const t = JSON.parse(await fs.readFile('data/.linkedin_token.json', 'utf8'));
+  if (!t.access_token || Date.now() >= t.expiresAt) throw new Error('LinkedIn token eksik veya süresi dolmuş.');
+  return t.access_token;
+}
+async function li(token, url, init = {}, ms = 30000) {
+  const r = await fetch(url.startsWith('https://') ? url : `https://api.linkedin.com${url}`,
+    {...init, headers:{Authorization:`Bearer ${token}`, 'X-Restli-Protocol-Version':'2.0.0', ...init.headers}, signal:AbortSignal.timeout(ms)});
+  if (!r.ok) throw new Error(`LinkedIn API HTTP ${r.status}: ${(await r.text().catch(() => '')).slice(0, 200)}`);
+  return r;
+}
+async function ownerUrn(token) {
+  const me = await (await li(token, '/v2/userinfo')).json();
+  const cfg = JSON.parse(await fs.readFile('data/geo-trial.json', 'utf8'));
+  if (!cfg.expectedSub || me.sub !== cfg.expectedSub) throw new Error('Bağlı kişisel profil beklenen hesap değil.');
+  return `urn:li:person:${me.sub}`;
+}
+// Uploads and waits until LinkedIn has processed the video; returns the asset URN. Not visible until posted.
+export async function uploadVideo(video) {
+  const token = await liToken(), owner = await ownerUrn(token);
+  const reg = await (await li(token, '/v2/assets?action=registerUpload', {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({registerUploadRequest:{recipes:['urn:li:digitalmediaRecipe:feedshare-video'], owner, fileSize:video.length,
+      serviceRelationships:[{relationshipType:'OWNER', identifier:'urn:li:userGeneratedContent'}]}})})).json();
+  const asset = reg.value?.asset, up = reg.value?.uploadMechanism?.['com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest'];
+  if (!asset || !up?.uploadUrl || new URL(up.uploadUrl).protocol !== 'https:') throw new Error('Video yükleme yanıtı geçersiz.');
+  await li(token, up.uploadUrl, {method:'PUT', headers:{'Content-Type':'application/octet-stream', ...(up.headers || {})}, body:video}, 300000);
+  for (let i = 0; i < 60; i++) {
+    const s = await (await li(token, `/v2/assets/${encodeURIComponent(asset.split(':').pop())}`)).json();
+    const st = s.recipes?.[0]?.status;
+    if (st === 'AVAILABLE') return asset;
+    if (st === 'CLIENT_ERROR' || st === 'PROCESSING_FAILED') throw new Error(`LinkedIn videoyu işleyemedi: ${st}`);
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+  throw new Error('LinkedIn video işleme 5 dakikada bitmedi.');
+}
+async function publishVideo(text, asset) {
+  const token = await liToken(), author = await ownerUrn(token);
+  const r = await li(token, '/v2/ugcPosts', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({author, lifecycleState:'PUBLISHED',
+    specificContent:{'com.linkedin.ugc.ShareContent':{shareCommentary:{text}, shareMediaCategory:'VIDEO', media:[{status:'READY', media:asset}]}},
+    visibility:{'com.linkedin.ugc.MemberNetworkVisibility':'PUBLIC'}})});
+  const urn = r.headers.get('x-restli-id') || (await r.json().catch(() => ({}))).id;
+  if (typeof urn !== 'string' || !/^urn:li:(share|ugcPost|activity):\d+$/.test(urn)) throw new Error('Yayın isteği kabul edildi fakat geçerli gönderi kimliği yok. Tekrar göndermeyin.');
+  return {status:'api_accepted', backend:'v2-ugcPosts-video', urn, url:`https://www.linkedin.com/feed/update/${urn}/`};
+}
+
 async function publishPost(text, imagePath) {
+  if (imagePath.endsWith('.mp4')) {
+    const rec = JSON.parse(await fs.readFile(path.join(path.dirname(imagePath), 'record.json'), 'utf8'));
+    if (!rec.video_asset) throw new Error('Kayıtta yüklenmiş video yok.');
+    return publishVideo(text, rec.video_asset);
+  }
   const t = JSON.parse(await fs.readFile('data/.linkedin_token.json', 'utf8'));
   if (!t.access_token || Date.now() >= t.expiresAt) throw new Error('LinkedIn token eksik veya süresi dolmuş.');
   const cfg = JSON.parse(await fs.readFile('data/geo-trial.json', 'utf8'));
@@ -160,21 +218,25 @@ async function commentOnPost(urn, text) {
 
 async function requestMode(args) {
   const arg = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
-  const captions = arg('--captions'), imageIn = arg('--image'), slot = arg('--slot'), sourceUrl = arg('--source-url');
-  if (slot !== undefined && !SLOTS.includes(slot)) throw new Error(`--slot ${SLOTS.join(' veya ')} olmalı.`);
+  const captions = arg('--captions'), sourceUrl = arg('--source-url'), videoIn = arg('--video');
+  if (videoIn && (args.includes('--image') || args.includes('--slot') || args.includes('--auto'))) throw new Error('--video, --image/--slot/--auto ile birlikte kullanılmaz.');
+  const imageIn = videoIn || arg('--image'), slot = videoIn ? 'video' : arg('--slot');
+  if (!videoIn && slot !== undefined && !SLOTS.includes(slot)) throw new Error(`--slot ${SLOTS.join(' veya ')} olmalı.`);
   if (!captions || !imageIn) throw new Error('Kullanım: node scripts/linkedin-post-approval.mjs --request --captions captions.json --image gorsel.png');
   const token = process.env.TELEGRAM_ENGAGEMENT_BOT_TOKEN, chatId = process.env.TELEGRAM_ENGAGEMENT_CHAT_ID;
   if (!token || !chatId) throw new Error('TELEGRAM_ENGAGEMENT_BOT_TOKEN / TELEGRAM_ENGAGEMENT_CHAT_ID eksik.');
   const text = JSON.parse(await fs.readFile(captions, 'utf8')).linkedin_personal;
   const image = await fs.readFile(imageIn);
   const ext = checkPost(text, image);
+  if ((ext === 'mp4') !== Boolean(videoIn)) throw new Error(videoIn ? '--video bir MP4 olmalı.' : 'MP4 için --video kullan.');
   const first = sourceUrl ? firstComment(sourceUrl) : undefined;
+  const videoAsset = videoIn ? await uploadVideo(image) : undefined;
   const id = String(Date.now()), nonce = randomBytes(4).toString('hex'), dir = path.join(DIR, id);
   await fs.mkdir(dir, {recursive:true});
   await fs.writeFile(path.join(dir, 'text.txt'), text);
   await fs.writeFile(path.join(dir, `image.${ext}`), image);
   const rec = {schema:'linkedin-post-approval/v1', status:'pending', created_at:new Date().toISOString(), nonce,
-    hash:hashOf(text, image), image_file:`image.${ext}`, ...(slot ? {slot} : {}), ...(first ? {first_comment:first} : {}), source:{captions:path.resolve(captions), image:path.resolve(imageIn)}};
+    hash:hashOf(text, image), image_file:`image.${ext}`, ...(slot ? {slot} : {}), ...(videoAsset ? {video_asset:videoAsset} : {}), ...(first ? {first_comment:first} : {}), source:{captions:path.resolve(captions), image:path.resolve(imageIn)}};
   await fileStore.write(id, rec);
   if (args.includes('--auto')) {
     const approverId = Number(process.env.TELEGRAM_ENGAGEMENT_APPROVER_ID || DEFAULT_APPROVER);
@@ -196,12 +258,14 @@ async function requestMode(args) {
   }
   const form = new FormData();
   form.set('chat_id', chatId);
-  form.set('caption', `📣 Post onayı #${id}: görsel. Metin ve butonlar bir sonraki mesajda.`);
-  form.set('photo', new Blob([image], {type: ext === 'png' ? 'image/png' : 'image/jpeg'}), `image.${ext}`);
-  const r = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {method:'POST', body:form, signal:AbortSignal.timeout(30000)});
+  const media = ext === 'mp4' ? 'video' : 'photo', method = ext === 'mp4' ? 'sendVideo' : 'sendPhoto';
+  form.set('caption', `📣 Post onayı #${id}: ${ext === 'mp4' ? 'video (LinkedIn\'e yüklendi, henüz paylaşılmadı)' : 'görsel'}. Metin ve butonlar bir sonraki mesajda.`);
+  form.set(media, new Blob([image], {type: ext === 'mp4' ? 'video/mp4' : ext === 'png' ? 'image/png' : 'image/jpeg'}), `image.${ext}`);
+  if (ext === 'mp4') form.set('supports_streaming', 'true');
+  const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {method:'POST', body:form, signal:AbortSignal.timeout(ext === 'mp4' ? 180000 : 30000)});
   const j = await r.json();
-  if (!j.ok) throw new Error(`Telegram sendPhoto: ${r.status} ${j.description || ''}`);
-  await tg(token, 'sendMessage', {chat_id:chatId, text:`📣 Post onayı #${id}${slot ? ` · ${slot}:00 postu` : ''} (${text.length} karakter)\n\n${text}${first ? `\n\n💬 İlk yorum (yayından sonra): ${first}` : ''}`,
+  if (!j.ok) throw new Error(`Telegram ${method}: ${r.status} ${j.description || ''}`);
+  await tg(token, 'sendMessage', {chat_id:chatId, text:`📣 Post onayı #${id}${slot ? ` · ${SLOTS.includes(slot) ? `${slot}:00` : 'ekstra video'} postu` : ''} (${text.length} karakter)\n\n${text}${first ? `\n\n💬 İlk yorum (yayından sonra): ${first}` : ''}`,
     reply_markup:{inline_keyboard:[[{text:'✅ Yayınla', callback_data:`py:${id}:${nonce}`}, {text:'❌ Reddet', callback_data:`pr:${id}:${nonce}`}]]}});
   console.log(JSON.stringify({schema:'linkedin-post-approval-request/v1', status:'sent', id, slot:slot || null, characters:text.length}));
 }
