@@ -1,4 +1,4 @@
-status: bekliyor
+status: kullanildi 2026-11-28 10
 source_url: https://botfusions.com/blog/4
 konu: GEO değişikliğinden sonra görülen fark nasıl yorumlanmalı
 olgular: /blog/4: 15 Eylül 2026 ChatGPT ölçümü 249 cevap, %11,2, ±3,9 puan, 6 Ekim düzeltmesinde geçerli sayıldı; kıyaslanabilirlik kuralı: aynı motor seti ve aynı tarama türü; farklı tür taramalar kıyaslanamaz. (7,3-15,1 aralığı bu iki rakamın aritmetiği.)

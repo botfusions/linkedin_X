@@ -1,4 +1,4 @@
-status: bekliyor
+status: kullanildi 2026-12-01 10
 source_url: https://botfusions.com/blog/65
 konu: Görünürlük takibi neden motor başına kurulur
 olgular: /blog/65: motorlar web'e farklı yollardan bakıyor ve kaynakları farklı gösteriyor, takip motor başına kurulur; her motor için dört şey kaydedilir: o cevapta web'e baktı mı, kaynak gösterdi mi, hangi tarayıcısı siteye erişebiliyor, değişiklik ne zaman yansıyabilir; ölçülmeyen motor için oran yazılmaz, "sıfır" ile "ölçülmedi" aynı şey değil; davranışlar üreticilerin kendi belgelerinden.

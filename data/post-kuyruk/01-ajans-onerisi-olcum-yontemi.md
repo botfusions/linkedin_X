@@ -1,4 +1,4 @@
-status: bekliyor
+status: kullanildi 2026-11-27 10
 source_url: https://botfusions.com/blog/60
 konu: Yapay zekâ motorlarının ajans önerilerini ölçerken yöntem ve kapsam
 olgular: 29 Ekim 2026 ölçümü (/blog/60): 40 Türkçe soru, ajans adı yok; her soru her motorda 3 kez; 480 çağrıdan 476 cevap, oranların paydası 476; sorular 5 grupta (genel liste, sektör, şehir, komşu hizmetler, seçim ve fiyat); ajans adı metinde geçerse anıldı sayıldı; cevapların %79'u en az bir ajans listesi sayfasını kaynak gösterdi.

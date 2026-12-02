@@ -1,4 +1,4 @@
-status: bekliyor
+status: kullanildi 2026-11-30 10
 source_url: https://botfusions.com/blog/4
 konu: Kısa süreli anılma ile kalıcı görünürlük nasıl ayrılır
 olgular: /blog/4: ChatGPT 31 Ağustos 2026 300 cevap %14,3 ±3,4 puan; 2 Eylül 214 cevap %6,5 ±3,4 puan; iki tarama farklı türde koştu, kıyaslanamaz; fark ne iyileşme ne gerileme olarak sunuldu.

@@ -1,4 +1,4 @@
-status: bekliyor
+status: kullanildi 2026-12-02 10
 source_url: https://botfusions.com/blog/60
 konu: Marka adı varyantları ölçümde nasıl ele alınmalı
 olgular: /blog/60: 29 Ekim 2026, 476 cevap; aynı ajansın yazım varyantları tek isimde birleştirildi; ön taramada en az dört cevapta geçen adlar sayıldı. Örnek ad kasıtlı olarak kurgusal ("Örnek Klinik" / "ornekklinik"), gerçek marka yok.

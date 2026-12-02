@@ -1,4 +1,4 @@
-status: bekliyor
+status: kullanildi 2026-11-29 10
 source_url: https://botfusions.com/about
 konu: Türkiye'de bir GEO ajansı hangi hizmetleri sunar
 olgular: /about: "Ölçüm, cevap odaklı içerik, yapılandırılmış veri ve sürekli izleme tek ekipten yürütülür."; sonuç garantisi yok. index.html kanonik cümle: İstanbul'da GEO ajansı; klinik, KOBİ ve B2B SaaS; yapay zekâ cevaplarında doğru bağlamda anılma ve bunu ölçme; yan hizmet AI ajan kurulumu.
