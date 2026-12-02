@@ -77,14 +77,14 @@ const FORMATS: PostFormat[] = [
     key: "karsit",
     name: "Karşıt Görüş (Contrarian)",
     guide:
-      "Sektörde yaygın bir inanışı ilk cümlede reddet. Sonra 2-3 veriyle neden yanlış olduğunu göster. Kendi net görüşünle bitir. Başlık ve emoji-madde şablonu KULLANMA.",
+      "Hook kalıbı: 'Herkes [inanış] diyor. Bence yanlış.' Sıra: (1) yaygın inanış, (2) neden doğru görünüyor (adil ol), (3) nerede kırılıyor, (4) kanıt: 1-2 veri ya da somut örnek, (5) daha iyi kural, tek cümle. Kapanışta okuyucudan karşı görüşünü iste. Başlık ve emoji-madde şablonu KULLANMA.",
     targetLength: "700-1200 karakter",
   },
   {
     key: "liste",
     name: "Pratik Liste",
     guide:
-      "Hook'tan sonra 3-5 maddelik, bugün uygulanabilir pratik liste. Maddeler kısa ve somut olsun (her biri 1-2 satır). Tek liste yeter, ikinci bir başlıklı bölüm açma.",
+      "Hook kalıbı: 'Size [sonuç] getiren N şey, sıralı.' (rakam hook'ta geçsin). Sıra: hook → listenin neden önemli olduğu, tek cümle → 3-5 madde, zayıftan güçlüye sıralı, en güçlüsü SONDA → tek satırlık çıkarım → yorum sorusu. Maddeler kısa ve somut (her biri 1-2 satır), bugün uygulanabilir. Tek liste yeter, ikinci bir başlıklı bölüm açma.",
     targetLength: "700-1300 karakter",
   },
   {
@@ -107,6 +107,20 @@ const FORMATS: PostFormat[] = [
     guide:
       "Tek bir somut problemi adım adım çöz (3-4 adım). Her adım uygulanabilir olsun. Adımları numarayla ver, süslü başlık bölümleri açma.",
     targetLength: "800-1400 karakter",
+  },
+  {
+    key: "quadrant",
+    name: "İki Eksenli Tablo (Quadrant)",
+    guide:
+      "Hook bir soru: '[X] bu tabloda nereye düşer?' İki ekseni adlandır (ör. 'AI cevabında anılıyor mu' × 'kaynak olarak gösteriliyor mu', ya da 'Google'da sıralı mı' × 'AI cevabında var mı'). Dört köşeyi birer kısa satırla anlat; şaşırtıcı yerleşimi en sona koy ve nedenini söyle. Kapanış: 'Siz hangi köşedesiniz?' diye sor, itirazı davet et. Kart görseli bu 2x2 tabloyu çizer. Firma adı verme; köşeleri tip olarak anlat (ör. 'çok anılan ama kaynak gösterilmeyen marka').",
+    targetLength: "600-1100 karakter",
+  },
+  {
+    key: "oncesi-sonrasi",
+    name: "Öncesi → Sonrası",
+    guide:
+      "YALNIZCA kaynakta kıyaslanabilir iki ölçüm varsa kullan: aynı motor seti, aynı tarama türü ve fark hata payından büyük. Bu üçü yoksa bu formatı KULLANMA; aynı konuyu 'Mini Vaka Analizi' gibi yaz ve 'etkisi oldu' deme. Sıra: hook = fark ('[Şey] [önce]'den [sonra]'ya geçti') → önce/sonra rakamları, ölçüm tarihi ve hata payıyla → neden kırıktı → değişen 2-3 şey → asıl etkiyi yapan tek şey (kanıtıyla) → yumuşak kapanış, övünme yok. Firma adı verme.",
+    targetLength: "700-1300 karakter",
   },
 ];
 
