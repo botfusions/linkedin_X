@@ -60,6 +60,29 @@ The wrapper rejects the draft if that Opus check is missing from the run log.
    Render:
    `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1080,1350 --screenshot="$PWD/OUT/card.png" "file://$PWD/OUT/card.html"`
    Look at the PNG (Read it). Fix overflow, empty bands or clipped text and render again.
+6F. Flow image, ONLY when the prompt has an `IMAGE=flow` line (Tuesday/Thursday, Cenk 2026-12-03).
+   Do this INSTEAD of step 6. Read `prompts/flow-infografik.md` first. The prompt's `FLOW_STYLE` line
+   picks the template: `sinematik` = "Cinematic flat template" at ratio 3:4; `foto-masa` = "Photo desk
+   template" at ratio 16:9. Fill it only from the post text (queue post: only from `olgular:`).
+   Use the Claude in Chrome tools; touch only flow.google.com:
+   - `tabs_context_mcp` (createIfEmpty), open `https://flow.google.com/` in that tab, "Yeni proje".
+   - Open the settings chip and set "Resim", the style's ratio and x1 EVERY run (it resets). Read the credit line:
+     if it is not "0 kredi", stop and fall back.
+   - Use `find` refs, not guessed coordinates. Never click "Etkinleştir" or any account, terms or
+     consent control. No brand logos in the image: if one appears (e.g. on a bot label), remove it with an edit round. Login screen, CAPTCHA or a UI you do not recognise after 2 tries: fall back.
+   - Generate, open the image, read every Turkish word in a close zoom. Wrong or extra text: fix
+     it with the image's "Neyi değiştirmek istiyorsunuz?" field (exact Turkish text per module),
+     at most 2 edit rounds. Still wrong after that: fall back.
+   - Before the download, run `date +%s` and keep the number. Download "1K Orijinal boyut" only
+     (never 2K or 4K). The file lands in `~/Downloads` with an English Flow name and `.jpg`.
+     Take ONLY a `.jpg` in `~/Downloads` newer than that number: `mv` it to `OUT/card.jpg`, then
+     `sips -s format png OUT/card.jpg --out OUT/card.png`. This move is the only write allowed
+     outside `OUT/`. Never touch any other file in `~/Downloads`.
+   - Read `OUT/card.png` and write the exact text on it into `OUT/card-text.txt`; that is the
+     card text for step 7. Close your tab with `tabs_close_mcp`.
+   - Fall back = do step 6 (the HTML card) instead and continue. Put `"image":"card-fallback"` and
+     `"image_reason":"<one short Turkish sentence>"` in `result.json`. On success put `"image":"flow"`
+     and the Flow project name in `"flow_project"`. A fallback is not a skip.
 7. Check: hand the post text AND the card text to the `metin-bakis` agent (Agent tool,
    `model: "opus"`, mandatory) with the article URL, and ask it to also check that the first
    sentence is under 140 characters. Verdict handling:
@@ -78,5 +101,5 @@ The wrapper rejects the draft if that Opus check is missing from the run log.
 ## Hard limits
 - Never run `scripts/linkedin-post-approval.mjs`, `geo-remote`, `geo:linkedin`, any LinkedIn,
   OmniSocials or Telegram call, `git push`, `ssh`, `scp`. Never read `.env*` or `data/.linkedin_token.json`.
-- No paid API calls. Write only inside `OUT/`.
+- No paid API calls. Write only inside `OUT/` (one exception: the Flow download move in step 6F).
 - Your final message: one Turkish line with status and the chosen headline.
