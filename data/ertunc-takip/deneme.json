@@ -3,5 +3,6 @@
   "profile": "https://www.linkedin.com/in/ertunckoruc/",
   "start": "2026-11-27",
   "end": "2026-12-10",
-  "max_post_age_h": 8
+  "max_post_age_h": 12,
+  "max_comment_age_h": 6
 }
