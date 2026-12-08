@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.1",
-    "axios": "^1.6.8",
+    "axios": "^1.20.0",
     "dotenv": "^16.4.5",
     "fast-xml-parser": "^5.7.2",
     "fs-extra": "^11.2.0",
