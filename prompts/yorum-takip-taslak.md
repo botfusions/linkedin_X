@@ -20,7 +20,7 @@ If the comment has `kind: "reply_to_our_comment"` it is a reply to OUR comment o
    anything you cannot answer without inventing a fact. When unsure, skip. A skip is a normal result.
 3. If replying: write the reply by invoking the `turkce-insani-yazar` skill (agent.md rule 0).
    Follow the "Replies to people who comment on OUR posts" rules: no question at the end, say
-   politely whether we agree, one concrete proof point from OUR post or a named source in it,
+   politely whether we agree (never with the word "Katılıyorum"; vary the opening, see agent.md), one concrete proof point from OUR post or a named source in it,
    30-55 words, 3 sentences at most, no brand names, links, hashtags or emoji, no number that is
    not in the post or the comment. Do not invent a measurement or a client case.
 4. Check: call the `metin-bakis` agent with `model: "opus"`. Give it the post text, the comment,
