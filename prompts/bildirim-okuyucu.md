@@ -15,7 +15,7 @@ Never touch another tab. `run` and `act` are denied.
 ```js
 return (() => { const seen = new Set(); const items = [];
   for (const c of document.querySelectorAll('div[componentkey]')) {
-    const text = c.innerText.replace(/\s+/g, ' ').trim(); if (text.length < 20 || text.length > 700 || seen.has(text)) continue; seen.add(text);
+    const text = c.innerText.replace(/\s+/g, ' ').trim(); if (text.length < 20 || text.length > 2500 || seen.has(text)) continue; seen.add(text);
     const href = [...c.querySelectorAll('a')].map((a) => a.href).find((h) => /highlighted|commentUrn|replyUrn|\/feed\/update\//.test(h) && !/\/in\//.test(h)) || '';
     let q = {}; try { q = Object.fromEntries(new URL(href).searchParams); } catch (e) {}
     const urn = (k) => decodeURIComponent(q[k] || '');
