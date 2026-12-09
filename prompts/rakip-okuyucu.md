@@ -25,7 +25,7 @@ const ids = [...new Set([...document.documentElement.outerHTML.matchAll(/urn:li:
   .sort((a, b) => (BigInt(b) > BigInt(a) ? 1 : -1)).slice(0, 6);
 const now = Date.now();
 const fresh = ids.filter((id) => (now - Number(BigInt(id) >> 22n)) / 3600e3 <= 12).slice(0, 2);
-return JSON.stringify({ids: ids.length, fresh, title: document.title});
+return JSON.stringify({ids: ids.length, id_list: ids, fresh, title: document.title});
 ```
    `LOGIN` or a sign-in/CAPTCHA page: `error: "login"` for this target and stop reading all further targets.
    A title saying the page does not exist: `error: "gone"`, continue. Only `activity` ids; ignore `share` and
@@ -57,7 +57,7 @@ return JSON.stringify(res.slice(0, 40)); })()
    Put the parsed array in the post entry as `commenters`. Drop the post author (the first profile on the page) and
    Cenk (`ömer-cenk-tokgöz`, `cenk-tokgoz-82010992`). Never open a commenter's profile.
 4. Close your tab at the end. Write `OUT` as JSON:
-   `{"read_at": "<ISO>", "pages": [{"key": "<from watch>", "error": null, "list_ids": <number>, "posts": [{"id": "<id>", "urn": "urn:li:activity:<id>", "url": "https://www.linkedin.com/feed/update/urn:li:activity:<id>/", "page_text": "<...>", "commenters": [{"profile": "<url>", "name": "<...>", "headline": "<...>"}]}]}]}`.
+   `{"read_at": "<ISO>", "pages": [{"key": "<from watch>", "error": null, "list_ids": <number>, "id_list": ["<the id_list strings from the script, unchanged, newest first>"], "posts": [{"id": "<id>", "urn": "urn:li:activity:<id>", "url": "https://www.linkedin.com/feed/update/urn:li:activity:<id>/", "page_text": "<...>", "commenters": [{"profile": "<url>", "name": "<...>", "headline": "<...>"}]}]}]}`.
    One entry per target you actually tried, in watch order; `posts` is `[]` when nothing is fresh
    (that is the normal case). Copy `key` from the watch item. Add nothing else.
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {postTimeMs, pickTargets, freshPosts} from './linkedin-rakip-takip.mjs';
+import {postTimeMs, pickTargets, freshPosts, tierOf, updateTiers} from './linkedin-rakip-takip.mjs';
 
 const NOW = 1795704842516 + 4 * 3600e3;
 const idAt = (hAgo) => String((BigInt(Math.round(NOW - hAgo * 3600e3)) << 22n));
@@ -27,4 +27,29 @@ test('fresh posts: age rule, seen, existing record, duplicates, errors, invitati
   const got = await freshPosts(reading, {seen: {[seenP.id]: 'x'}, now: NOW, hasRecord: async (id) => id === rec.id});
   assert.deepEqual(got.map((p) => p.id), [ask.id, fresh1.id]); // question first even though older; fresh1 once
   assert.equal(got[0].target, 'x');
+});
+
+test('tiers: frequency, dormant, and no wake-up on one stray post', () => {
+  const ms = (dAgo) => NOW - dAgo * 24 * 3600e3;
+  assert.equal(tierOf([ms(1), ms(3), ms(9)], NOW), 'sik');
+  assert.equal(tierOf([ms(2), ms(12)], NOW), 'haftalik');
+  assert.equal(tierOf([ms(9), ms(20)], NOW), 'seyrek');
+  assert.equal(tierOf([ms(20), ms(40)], NOW), 'uykuda');
+  assert.equal(tierOf([ms(3), ms(30)], NOW, 'uykuda'), 'uykuda'); // 1 post in 15 days: stays dormant
+  assert.equal(tierOf([ms(3), ms(10)], NOW, 'uykuda'), 'haftalik'); // 2 posts in 15 days: back
+  assert.equal(tierOf([], NOW), null);
+});
+
+test('targets: tier decides who is due; priority 1 and unknown tiers always', () => {
+  const t = [{key: 'p', priority: 1}, {key: 'a', priority: 2}, {key: 'b', priority: 2}, {key: 'c', priority: 2}, {key: 'd', priority: 2}];
+  const tiers = {p: {tier: 'uykuda'}, a: {tier: 'sik'}, b: {tier: 'haftalik'}, c: {tier: 'uykuda'}};
+  const lastRead = {a: new Date(NOW - 3600e3).toISOString(), b: new Date(NOW - 3600e3).toISOString(), c: new Date(NOW - 10 * 24 * 3600e3).toISOString()};
+  assert.deepEqual(pickTargets(t, lastRead, 25, tiers, NOW).map((x) => x.key), ['p', 'd', 'a']); // b read 1 h ago (daily), c not due (monthly)
+});
+
+test('updateTiers: reads id_list, skips errors, reports changes', () => {
+  const id = (dAgo) => String(BigInt(Math.round(NOW - dAgo * 24 * 3600e3)) << 22n);
+  const r = updateTiers({pages: [{key: 'x', id_list: [id(1), id(2)]}, {key: 'y', error: 'login', id_list: [id(1)]}, {key: 'z', id_list: []}]}, {x: {tier: 'seyrek'}}, NOW);
+  assert.deepEqual(r.changes, [{key: 'x', from: 'seyrek', to: 'sik'}]);
+  assert.equal(r.tiers.y, undefined);
 });

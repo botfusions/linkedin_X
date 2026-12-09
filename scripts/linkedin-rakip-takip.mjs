@@ -3,6 +3,7 @@
 //   node scripts/linkedin-rakip-takip.mjs --watch                 # targets for this run, JSON
 //   node scripts/linkedin-rakip-takip.mjs --new <okuma.json>      # fresh unseen posts, JSON
 //   node scripts/linkedin-rakip-takip.mjs --mark-read <key,key>   # remember which pages were read
+//   node scripts/linkedin-rakip-takip.mjs --activity <okuma.json> # update posting-frequency tiers
 //   node scripts/linkedin-rakip-takip.mjs --mark <id,id>          # remember posts (sent or skipped)
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -14,6 +15,11 @@ export const MAX_PAGES = 25; // all live targets every round (Cenk 2026-11-30: c
 export const TARGETS = 'data/rakip-takip/hedefler.json';
 export const SEEN = 'data/rakip-takip/durum/gorulen.json';
 export const READ = 'data/rakip-takip/durum/okunan.json';
+export const TIERS = 'data/rakip-takip/durum/siklik.json';
+// Scan frequency tiers (Cenk 2026-12-09): the less a target posts, the less often we read it.
+// sik: 2+ posts in 7 days, every run. haftalik: 1 post in 7 days, daily. seyrek: newest post 7-15 days old, every 3 days.
+// uykuda: no post for 15+ days, monthly; it comes back only when 2+ posts fall in the last 15 days.
+export const INTERVAL_H = {sik: 0, haftalik: 24, seyrek: 72, uykuda: 720};
 
 // LinkedIn ids are snowflakes: the top bits are the creation time in ms.
 export const postTimeMs = (id) => (/^\d{10,25}$/.test(id || '') ? Number(BigInt(id) >> 22n) : null);
@@ -25,12 +31,45 @@ async function saveJson(f, o) {
   await fs.rename(`${f}.tmp`, f);
 }
 
-// Priority 1 targets every run; the rest rotate, least recently read first. Hard page cap.
-export function pickTargets(targets, lastRead, max = MAX_PAGES) {
+// Tier from the newest post times (ms). Null = no usable data, so the caller keeps the old tier.
+export function tierOf(postsMs, now = Date.now(), prev = null) {
+  const ts = (postsMs || []).filter((x) => Number.isFinite(x));
+  if (!ts.length) return null;
+  const d = (now - Math.max(...ts)) / (24 * H);
+  const n7 = ts.filter((x) => (now - x) / (24 * H) <= 7).length;
+  const n15 = ts.filter((x) => (now - x) / (24 * H) <= 15).length;
+  if (n7 >= 2) return 'sik';
+  if (prev === 'uykuda' && n15 < 2) return 'uykuda'; // one stray post is not an acceleration
+  if (n7 === 1) return 'haftalik';
+  return d <= 15 ? 'seyrek' : 'uykuda';
+}
+
+// Priority 1 targets every run. The rest are read only when due for their tier (unknown tier = due),
+// least recently read first, hard page cap.
+export function pickTargets(targets, lastRead, max = MAX_PAGES, tiers = {}, now = Date.now()) {
+  const due = (t) => {
+    const tier = tiers[t.key]?.tier;
+    if (!tier) return true;
+    return now - Date.parse(lastRead[t.key] || 0) >= INTERVAL_H[tier] * H;
+  };
   const p1 = targets.filter((t) => t.priority === 1);
-  const rest = targets.filter((t) => t.priority !== 1)
+  const rest = targets.filter((t) => t.priority !== 1 && due(t))
     .sort((a, b) => Date.parse(lastRead[a.key] || 0) - Date.parse(lastRead[b.key] || 0));
   return [...p1, ...rest].slice(0, max);
+}
+
+// Reader output pages carry id_list (newest activity ids). Returns the new state and the tier changes.
+export function updateTiers(reading, tiers = {}, now = Date.now()) {
+  const next = {...tiers}, changes = [];
+  for (const page of reading.pages || []) {
+    if (page.error || !Array.isArray(page.id_list)) continue;
+    const times = page.id_list.map(postTimeMs).filter((x) => x !== null);
+    const tier = tierOf(times, now, tiers[page.key]?.tier);
+    if (!tier) continue;
+    next[page.key] = {tier, newest: new Date(Math.max(...times)).toISOString(), updated: new Date(now).toISOString()};
+    if (tiers[page.key]?.tier !== tier) changes.push({key: page.key, from: tiers[page.key]?.tier || null, to: tier});
+  }
+  return {tiers: next, changes};
 }
 
 // Reader output: {pages:[{key, error, posts:[{id, urn, url, author, page_text}]}]}.
@@ -73,7 +112,11 @@ export const recordExists = (id) => fs.stat(path.join('data/yorum-onay', `${id}.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = (f) => { const i = process.argv.indexOf(f); return i < 0 ? null : process.argv[i + 1]; };
   if (process.argv.includes('--watch')) {
-    console.log(JSON.stringify(pickTargets(await loadJson(TARGETS, []), await loadJson(READ, {})), null, 2));
+    console.log(JSON.stringify(pickTargets(await loadJson(TARGETS, []), await loadJson(READ, {}), MAX_PAGES, await loadJson(TIERS, {})), null, 2));
+  } else if (arg('--activity')) {
+    const r = updateTiers(JSON.parse(await fs.readFile(arg('--activity'), 'utf8')), await loadJson(TIERS, {}));
+    await saveJson(TIERS, r.tiers);
+    console.log(JSON.stringify(r.changes));
   } else if (arg('--new')) {
     const reading = JSON.parse(await fs.readFile(arg('--new'), 'utf8'));
     console.log(JSON.stringify(await freshPosts(reading, {seen: await loadJson(SEEN, {}), hasRecord: recordExists}), null, 2));
