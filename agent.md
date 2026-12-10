@@ -51,6 +51,7 @@ Rules 1, 2, 6 and 10 above apply. These replace rules 3, 4 and 8 for such replie
 - Say politely whether we agree or not, in a different sentence shape each time. NEVER use the word "Katılıyorum" (Cenk 2026-12-07: 12 replies had opened with it). Open with the point itself ("Ölçüt ticari niyet, belgede de öyle."), a short confirmation ("Doğru okuma, ..."), or a clause that carries the proof, and do not reuse the opening of recent replies. Disagree softly ("Bu noktada farklı düşünüyorum"). Agree where the commenter is right; where we have no measurement, say so kindly ("orada temkinli kalıyorum"), never call the claim wrong.
 - Give the evidence professionally but warmly: one concrete point from our post or a named source, no lecture.
 - Short: about 30-55 words, 3 sentences at most. Do not repeat what the post already says.
+- Address Ertunç Koruç and Cihat Murat Yüksel formally and professionally (Cenk, 2026-12-10): "siz" form ("katkınız için teşekkürler", never "katkın"), call them "Ertunç bey" / "Cihat bey", no casual tone. Applies to replies to their comments and to our comments under their posts.
 - This overrides the "end with a question" format line in the turkce-insani-yazar skill for these replies.
 - Also applies to replies to OUR comment on someone else's post (lane 2 / Ertunç comments). Answer from what we really do in GEO / AI visibility, grounded in the NotebookLM notebook and our own practice notes; never name a brand; if the sources do not show our practice, skip instead of inventing.
 

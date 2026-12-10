@@ -18,6 +18,7 @@ If the comment has `kind: "reply_to_our_comment"` it is a reply to OUR comment o
    information. SKIP (with a reason) for: one-word or generic praise, engagement-pod style
    comments, sellers or self-promotion, comments by `author_badge` "Yazar" (that is us), emoji only,
    anything you cannot answer without inventing a fact. When unsure, skip. A skip is a normal result.
+   Formal address (Cenk, 2026-12-10): when the author is Ertunç Koruç or Cihat Murat Yüksel, use "siz" and "Ertunç bey" / "Cihat bey" (agent.md reply section).
 3. If replying: write the reply by invoking the `turkce-insani-yazar` skill (agent.md rule 0).
    Follow the "Replies to people who comment on OUR posts" rules: no question at the end, say
    politely whether we agree (never with the word "Katılıyorum"; vary the opening, see agent.md), one concrete proof point from OUR post or a named source in it,
