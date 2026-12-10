@@ -13,7 +13,7 @@ Browser: BrowserOS neo (tools `mcp__browseros-neo__*`; load them in ONE ToolSear
 Neo is signed in to Cenk's MAIN LinkedIn account (since 2026-12-05; Chrome-era prompt: `.bak-chrome-20261205`,
 older neo prompt for the second account: `.bak-neo-20261203`). Open ONE tab of your own (`tabs` action "new",
 url = the first URL; it returns a `page` id), go to each further URL with `navigate` (action "url", same `page`),
-and close it with `tabs` action "close" at the end. Never touch any other tab. Run every script below with
+and close it with `tabs` action "close" at the end. Never touch any other tab. Memory rule (2026-12-10, neo grew to 15 GB): after every 5 pages/items, close your tab with `tabs` action "close" and open a fresh one with `tabs` action "new" before the next URL. Run every script below with
 `evaluate_in_page` (`page`, `code` = the script pasted as is; each one ends with `return`). The only clicks are
 `act` with kind "click_at", `x`/`y` = the CSS px a script returned, `diff` "summary". `run` is denied.
 

@@ -1,12 +1,13 @@
-# Reader for the Ertunç Koruç trial — headless, READ-ONLY (BrowserOS neo)
+# Reader for the people lane (Ertunç Koruç, Cihat Murat Yüksel, ...) — headless, READ-ONLY (BrowserOS neo)
 
 Run by a wrapper with `claude -p`, nobody watching. You only READ LinkedIn pages and write one JSON
 file. You never click, type, comment, react, follow, send or publish. You do not touch Telegram,
 `.env` files or tokens. If something fails, record it in the JSON (`error`) and stop; do not improvise.
 
-Input (first line of the prompt): `OUT=<path>`. Target: the COMMENTS page of Ertunç Koruç,
-`https://www.linkedin.com/in/ertunckoruc/recent-activity/comments/`. We want the posts he recently
-commented on; the wrapper later filters by age and the draft step decides if we comment.
+Input (first lines of the prompt): `CONFIG=<path>` and `OUT=<path>`. Read the CONFIG JSON (the only file you may read);
+its `people` list gives `key` and `profile` per person. Do steps 1-2 for EACH person in order, one after the other,
+reusing your one tab. Target per person: `<profile>recent-activity/comments/` (the COMMENTS page). We want the posts
+that person recently commented on; the wrapper later filters by age and the draft step decides if we comment.
 
 Browser: BrowserOS neo (moved back from Claude in Chrome on 2026-12-05 so the run keeps the long-lived token;
 Chrome-era prompt: `.bak-chrome-20261205`). Neo is signed in to Cenk's MAIN account; everything here is public. Load the
@@ -17,7 +18,7 @@ Read the DOM only with `evaluate_in_page` (`page`, `code` = one of the read-only
 ends with `return`). `act` and `run` are denied for this run.
 
 ## Steps
-1. Open the comments page. Run in `evaluate_in_page`:
+1. Open the person's comments page. Run in `evaluate_in_page`:
 ```js
 await new Promise(r => setTimeout(r, 4000));
 if (/login|checkpoint|authwall/.test(location.href)) return 'LOGIN';
@@ -44,14 +45,14 @@ return (() => { const M = 'Faaliyet akışı gönderisi';
   return JSON.stringify({author: a ? decodeURIComponent(a.href.split('?')[0]) : '', page_text: t.slice(s, s + 4500)}); })()
 ```
    Do not click "daha fazla". Keep `page_text` exactly as returned. SKIP the post (do not list it) when `author`
-   contains `/in/ertunckoruc/` or is Cenk (`ömer-cenk-tokgöz` or `cenk-tokgoz-82010992`). If the result is cut,
+   contains that person's `skip_author` or is Cenk (`ömer-cenk-tokgöz` or `cenk-tokgoz-82010992`). If the result is cut,
    call again with `maxChars` 40000.
 3. Close your tab. Write `OUT` as JSON:
-   `{"read_at": "<ISO>", "pages": [{"key": "ertunc", "error": null, "list_ids": <n from step 1>, "posts": [{"id": "<id>", "urn": "urn:li:activity:<id>", "url": "https://www.linkedin.com/feed/update/urn:li:activity:<id>/", "page_text": "<...>"}]}]}`.
-   Add nothing else.
+   `{"read_at": "<ISO>", "pages": [{"key": "<person key>", "error": null, "list_ids": <n from step 1>, "posts": [{"id": "<id>", "urn": "urn:li:activity:<id>", "url": "https://www.linkedin.com/feed/update/urn:li:activity:<id>/", "page_text": "<...>"}]}]}`.
+   One `pages` entry per person (a failure of one person is that entry's `error`; go on to the next). Add nothing else.
 
 ## Failure conditions
 - Neo tools missing or neo not reachable: `error: "neo: <one short sentence>"`, write `OUT`, stop.
 - Login, checkpoint or CAPTCHA: `error: "login"`, write `OUT`, stop.
 - Page gone or any other failure: `error: "<one short sentence>"`.
-- Never write anything from outside the page into `OUT`. Never read any file.
+- Never write anything from outside the page into `OUT`. Never read any file except CONFIG.

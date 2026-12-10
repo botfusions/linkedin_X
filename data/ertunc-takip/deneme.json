@@ -1,8 +1,20 @@
 {
-  "note": "Trial extended by Cenk on 2026-11-29 (no more 3-day limit, review 2026-12-10). Follow Ertunç Koruç's comments, comment on the GEO/AEO/SEO posts he commented on. Cenk decides at the review date whether to continue.",
+  "note": "Lane kept by Cenk on 2026-12-10 (people list: Ertunç Koruç + Cihat Murat Yüksel). Follow each person's comments, comment on the GEO/AEO/SEO posts they commented on. Review 2027-01-10.",
   "profile": "https://www.linkedin.com/in/ertunckoruc/",
   "start": "2026-11-27",
-  "end": "2026-12-10",
+  "end": "2027-01-10",
   "max_post_age_h": 12,
-  "max_comment_age_h": 6
+  "max_comment_age_h": 6,
+  "people": [
+    {
+      "key": "ertunc",
+      "profile": "https://www.linkedin.com/in/ertunckoruc/",
+      "skip_author": "/in/ertunckoruc/"
+    },
+    {
+      "key": "cihat",
+      "profile": "https://www.linkedin.com/in/cihatmuratyuksel/",
+      "skip_author": "/in/cihatmuratyuksel/"
+    }
+  ]
 }

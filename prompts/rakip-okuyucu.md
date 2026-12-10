@@ -11,7 +11,7 @@ Browser: BrowserOS neo (moved back from Claude in Chrome on 2026-12-05 so the ru
 Chrome-era prompt: `.bak-chrome-20261205`). Neo is signed in to Cenk's MAIN account; everything here is public. Load the
 tools in ONE call: ToolSearch `select:mcp__browseros-neo__tabs,mcp__browseros-neo__navigate,mcp__browseros-neo__evaluate_in_page`.
 Open ONE tab of your own (`tabs` action "new", url = the first URL; it returns a `page` id), go to each further URL with
-`navigate` (action "url", same `page`), and close it with `tabs` action "close" at the end. Never touch any other tab.
+`navigate` (action "url", same `page`), and close it with `tabs` action "close" at the end. Never touch any other tab. Memory rule (2026-12-10, neo grew to 15 GB): after every 5 pages/items, close your tab with `tabs` action "close" and open a fresh one with `tabs` action "new" before the next URL.
 Read the DOM only with `evaluate_in_page` (`page`, `code` = one of the read-only scripts below, pasted as is; each one
 ends with `return`). `act` and `run` are denied for this run. One target at a time.
 
