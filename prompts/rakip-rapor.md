@@ -5,7 +5,7 @@ Output: the report as Markdown on stdout, in Turkish, plain everyday words. You 
 
 ## Rules
 - Use only what the file says. Never invent a post, a link, a number, a time or a reason. If the file does not say, write that it is not known.
-- A target with `rounds_read: 0` was NOT read today: write "bugün okunamadı", never "paylaşım yok". A target with `rounds_read > 0` and no posts today: "okundu, bugün yeni paylaşım görmedim" (the reader only keeps posts up to 12 hours old, say so once at the top).
+- A target with `rounds_read: 0` was NOT read today: write "bugün okunamadı", never "paylaşım yok". Exception: if its `tier` is haftalik, seyrek or uykuda, it was skipped on purpose (frequency tiers, 2026-12-09): write "sıklık katmanı gereği okunmadı" and never call it unreadable or an error. A target with `rounds_read > 0` and no posts today: "okundu, bugün yeni paylaşım görmedim" (the reader only keeps posts up to 12 hours old, say so once at the top).
 - Links must be copied exactly from `url` fields.
 - Do not quote a post's text for more than one short sentence; summarize it in your own words in one line.
 - Times are TRT (`posted_at_trt`). Counts must match the file.
