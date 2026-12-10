@@ -16,6 +16,7 @@ export const TARGETS = 'data/rakip-takip/hedefler.json';
 export const SEEN = 'data/rakip-takip/durum/gorulen.json';
 export const READ = 'data/rakip-takip/durum/okunan.json';
 export const TIERS = 'data/rakip-takip/durum/siklik.json';
+export const ORIG = 'data/rakip-takip/durum/orijinal.json'; // original-post fingerprint -> first reshare id (2026-12-10)
 // Scan frequency tiers (Cenk 2026-12-09): the less a target posts, the less often we read it.
 // sik: 2+ posts in 7 days, every run. haftalik: 1 post in 7 days, daily. seyrek: newest post 7-15 days old, every 3 days.
 // uykuda: no post for 15+ days, monthly; it comes back only when 2+ posts fall in the last 15 days.
@@ -72,11 +73,19 @@ export function updateTiers(reading, tiers = {}, now = Date.now()) {
   return {tiers: next, changes};
 }
 
+// Several accounts can reshare one original post; a comment lands on the original thread either way
+// (LinkedIn 400: "actual threadUrn"), so one request is enough. Fingerprint = the longest paragraph of the
+// first 3000 chars, letters and digits only (a reshare header differs, the original text does not).
+export function originalFp(text) {
+  const para = (text || '').slice(0, 3000).split(/\n+/).map((x) => x.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase()).sort((a, b) => b.length - a.length)[0] || '';
+  return para.length >= 80 ? para.slice(0, 120) : null;
+}
+
 // Reader output: {pages:[{key, error, posts:[{id, urn, url, author, page_text}]}]}.
 // Fresh = <= MAX_AGE_H by the id's own timestamp; unseen; no approval record yet (this also
 // de-duplicates against the older Cowork bridge, which writes data/yorum-onay/<id>.json).
-export async function freshPosts(reading, {seen = {}, now = Date.now(), maxAgeH = MAX_AGE_H, hasRecord = async () => false} = {}) {
-  const out = [], dup = new Set();
+export async function freshPosts(reading, {seen = {}, now = Date.now(), maxAgeH = MAX_AGE_H, hasRecord = async () => false, origSeen = {}} = {}) {
+  const out = [], dup = new Set(), fps = new Map();
   for (const page of reading.pages || []) {
     if (page.error) continue;
     for (const p of page.posts || []) {
@@ -85,8 +94,12 @@ export async function freshPosts(reading, {seen = {}, now = Date.now(), maxAgeH 
       const ageH = (now - t) / H;
       if (ageH < 0 || ageH > maxAgeH || !(p.page_text || '').trim()) continue;
       if (await hasRecord(p.id)) continue;
+      const fp = originalFp(p.page_text);
+      const first = fp && (origSeen[fp]?.id ?? fps.get(fp));
+      if (first && first !== p.id) continue; // another reshare of the same original already has (or had) its request
       dup.add(p.id);
-      out.push({...p, target: page.key, age_h: Math.round(ageH * 10) / 10});
+      if (fp) fps.set(fp, p.id);
+      out.push({...p, target: page.key, age_h: Math.round(ageH * 10) / 10, orig_fp: fp});
     }
   }
   // Posts that invite an answer first (agent.md rule 8), then the youngest.
@@ -119,7 +132,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(JSON.stringify(r.changes));
   } else if (arg('--new')) {
     const reading = JSON.parse(await fs.readFile(arg('--new'), 'utf8'));
-    console.log(JSON.stringify(await freshPosts(reading, {seen: await loadJson(SEEN, {}), hasRecord: recordExists}), null, 2));
+    const origSeen = await loadJson(ORIG, {}), week = Date.now() - 7 * 24 * H;
+    const fresh = await freshPosts(reading, {seen: await loadJson(SEEN, {}), hasRecord: recordExists, origSeen});
+    const next = Object.fromEntries(Object.entries(origSeen).filter(([, v]) => Date.parse(v.at) > week));
+    for (const p of fresh) if (p.orig_fp) next[p.orig_fp] ??= {id: p.id, at: new Date().toISOString()};
+    if (!process.argv.includes('--dry')) await saveJson(ORIG, next);
+    console.log(JSON.stringify(fresh, null, 2));
   } else if (arg('--mark-read')) {
     await markRead(arg('--mark-read').split(',').filter(Boolean));
   } else if (arg('--mark')) {

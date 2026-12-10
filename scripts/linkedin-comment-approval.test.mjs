@@ -63,6 +63,14 @@ test('activity URN 400 -> one call with the thread URN LinkedIn names; other err
   assert.equal(n, 1);
 });
 
+test('reshare: the actual thread is an activity URN of the original post', async () => {
+  const err = {isError:true, content:[{text:'failed with 400: Provided threadUrn: urn:li:activity:2 is not the same as the actual threadUrn: urn:li:activity:1'}]};
+  const seen = [];
+  await commentWithThreadFix(async (u) => { seen.push(u); return seen.length === 1 ? err : {content:[{type:'text', text:'{"id":"c3"}'}]}; }, 'urn:li:activity:2');
+  assert.deepEqual(seen, ['urn:li:activity:2', 'urn:li:activity:1']);
+  await assert.rejects(commentWithThreadFix(async () => ({isError:true, content:[{text:'failed with 400: actual threadUrn: urn:li:activity:2'}]}), 'urn:li:activity:2')); // same URN: no second call
+});
+
 test('404 "Unable to obtain activity" waits and calls again, then gives up', async () => {
   const err = (t) => ({isError:true, content:[{text:t}]}), ok = {content:[{type:'text', text:JSON.stringify({id:'c2'})}]};
   const nf = err("LinkedIn API POST /v2/socialActions/x/comments failed with 404: Unable to obtain activity for urn: 'urn:li:share:1'");

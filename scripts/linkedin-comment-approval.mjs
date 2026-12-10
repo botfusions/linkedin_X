@@ -27,7 +27,7 @@ export function parseCallback(data) {
 
 // Feed URLs often carry urn:li:activity, but comments need the post's own thread URN.
 // LinkedIn rejects that with a 400 naming the real one; a 400 means nothing was posted,
-// so one call with the named URN is safe (not a retry of an uncertain publish).
+// so one call with the named URN is safe (a reshare's actual thread is the original post's activity URN, 2026-12-10) (not a retry of an uncertain publish).
 // Right after publishing, LinkedIn can answer 404 "Unable to obtain activity" (seen 2026-11-26 on
 // a first comment). A 404 posted nothing, so waiting and calling again is safe.
 export async function commentWithThreadFix(call, postUrn, waits = [10e3, 30e3]) {
@@ -40,8 +40,8 @@ export async function commentWithThreadFix(call, postUrn, waits = [10e3, 30e3]) 
     res = await call(postUrn);
   }
   if (res.isError) {
-    const m = /actual threadUrn: (urn:li:(?:ugcPost|share):\d+)/.exec(errText(res));
-    if (!m || !/failed with 400/.test(errText(res))) throw new Error(errText(res));
+    const m = /actual threadUrn: (urn:li:(?:ugcPost|share|activity):\d+)/.exec(errText(res));
+    if (!m || m[1] === postUrn || !/failed with 400/.test(errText(res))) throw new Error(errText(res));
     res = await call(m[1]);
     if (res.isError) throw new Error(errText(res));
   }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {postTimeMs, pickTargets, freshPosts, tierOf, updateTiers} from './linkedin-rakip-takip.mjs';
+import {postTimeMs, pickTargets, freshPosts, tierOf, updateTiers, originalFp} from './linkedin-rakip-takip.mjs';
 
 const NOW = 1795704842516 + 4 * 3600e3;
 const idAt = (hAgo) => String((BigInt(Math.round(NOW - hAgo * 3600e3)) << 22n));
@@ -52,4 +52,18 @@ test('updateTiers: reads id_list, skips errors, reports changes', () => {
   const r = updateTiers({pages: [{key: 'x', id_list: [id(1), id(2)]}, {key: 'y', error: 'login', id_list: [id(1)]}, {key: 'z', id_list: []}]}, {x: {tier: 'seyrek'}}, NOW);
   assert.deepEqual(r.changes, [{key: 'x', from: 'seyrek', to: 'sik'}]);
   assert.equal(r.tiers.y, undefined);
+});
+
+test('reshares of one original: one request, also across runs', async () => {
+  const body = 'Webtures IQ ile markalar için yeni bir çalışma mimarisi oluşturuyoruz. Dijital ikiz, AI görünürlük ve rekabet istihbaratı.';
+  const mk = (id, who) => ({id, urn: 'u' + id, url: 'x', page_text: `Faaliyet akışı gönderisi\n\n${who} bunu yeniden paylaştı\n\nKaan\n\n${body}\n\n1 saat`});
+  const a = mk(idAt(1), 'Atiye'), b = mk(idAt(1.1), 'Webtures');
+  assert.equal(originalFp(a.page_text), originalFp(b.page_text));
+  const got = await freshPosts({pages: [{key: 'k', posts: [a]}, {key: 'w', posts: [b]}]}, {now: NOW});
+  assert.deepEqual(got.map((p) => p.id), [a.id]);
+  const later = await freshPosts({pages: [{key: 'w', posts: [b]}]}, {now: NOW, origSeen: {[got[0].orig_fp]: {id: a.id, at: 'x'}}});
+  assert.equal(later.length, 0); // second run, the first reshare already has its request
+  const again = await freshPosts({pages: [{key: 'k', posts: [a]}]}, {now: NOW, origSeen: {[got[0].orig_fp]: {id: a.id, at: 'x'}}});
+  assert.equal(again.length, 1); // the first one itself is retried
+  assert.equal(originalFp('kısa'), null);
 });
