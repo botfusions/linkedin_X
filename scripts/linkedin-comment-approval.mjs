@@ -14,7 +14,7 @@ import {openMcp, readMcpResult} from './geo-linkedin-trial.mjs';
 const DIR = path.resolve('data/yorum-onay');
 const OFFSET = path.join(DIR, '.telegram-offset.json');
 const MAX_AGE_MS = 48 * 3600 * 1000; // comment visibility drops fast; older approvals are refused
-const DAILY_LIMIT = 6; // at most 6 comments a day (Cenk raised it from 3 on 27 Nov 2026; 3 since 16 Sep)
+const DAILY_LIMIT = 8; // at most 8 comments a day (Cenk raised it from 6 on 11 Dec 2026; 6 since 27 Nov, 3 since 16 Sep)
 const DEFAULT_APPROVER = 6030287709; // Cenk, same as the linkedin profile's TELEGRAM_ALLOWED_USERS
 
 export const dayTRT = (ms) => new Date(ms).toLocaleDateString('en-CA', {timeZone:'Europe/Istanbul'});
