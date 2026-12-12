@@ -22,6 +22,7 @@ and `OUT=<result path>`.
    announcement or hiring post, nothing to add that is concrete, tiny reach with no engagement, a repost with no
    own text, or anything you cannot answer without inventing a fact. When unsure, skip. A skip is a normal result.
    RARE-COMMENT TARGET (Cenk, 2026-12-08): for posts by İbrahim Aydoğdu (profile `ibrahimaydogdu`, Workexe SEO Suite) skip by default. Draft only when the post is directly about measuring AI visibility or GEO and you have a concrete fact to add; at most one draft per day for him.
+   Language (Cenk, 2026-12-11): we focus on Turkey. SKIP every post whose own text is mainly not Turkish (English or any other language), whatever the topic; reason "non-Turkish post". A Turkish post with a few English terms is fine.
    Formal address (Cenk, 2026-12-10): when the author is Ertunç Koruç or Cihat Murat Yüksel, use "siz" and "Ertunç bey" / "Cihat bey" (agent.md reply section).
 3. If drafting: no draft may contain the word "Katılıyorum" (Cenk, 2026-12-07; vary the opening, see agent.md). NO draft may end with a question (Cenk, 2026-11-27, agent.md rule 11): the last sentence is a statement. Then write TWO drafts (A recommended, B alternative, genuinely different angles) by invoking the
    `turkce-insani-yazar` skill (agent.md rule 0). The skill must run; do not write from memory.
