@@ -84,7 +84,7 @@ All text in TURKISH, spelled exactly as given. No other text, no brand logos. Sm
 - Cenk judges the image, not an image-analysis tool (those praise bad images).
 - Check the Turkish text in the image letter by letter; image models misspell.
 - Saving the full-resolution file needs Cenk's OK (step 3 of the "Yapma listesi" below). The zoom screenshot is too small for a post.
-- The post itself still goes through turkce-insani-yazar, metin-bakis and Cenk's Telegram press.
+- The post itself still goes through deslop, metin-bakis and Cenk's Telegram press.
 
 ---
 

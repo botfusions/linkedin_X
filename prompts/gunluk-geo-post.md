@@ -13,8 +13,7 @@ The wrapper picked a finished post from `data/post-kuyruk/` (read its `README.md
 go to Cenk's Telegram press, not auto-publish. Then:
 - Skip steps 2, 3, 3b and 4. Do not search news. Pillar = `kuyruk`, format = `kuyruk`.
 - Step 1 still applies (read AGENT.md and recent posts).
-- Step 5: the text after `---` in the QUEUE file is the post. Invoke the `turkce-insani-yazar`
-  skill only for a light pass (spelling, flow). Keep every fact, number, date and the list
+- Step 5: the text after `---` in the QUEUE file is the post. Invoke the `deslop` skill (Skill tool, scoped-edit mode, no preferences question: language `tr`, preset `post`, working files in `calisma/` inside the run folder) only for a light pass (spelling, flow). Keep every fact, number, date and the list
   structure. Never add a fact that is not under `olgular:` in the file.
 - Step 6: make the card for this post as usual (facts on the card also only from `olgular:`).
 - Step 7: give metin-bakis (opus) the post, the card text, the file's `olgular:` line and its
@@ -46,7 +45,7 @@ The wrapper rejects the draft if that Opus check is missing from the run log.
    and note it in `result.json` as `"notebook":"skipped: <why>"`; otherwise `"notebook":"used"`.
 4. Plan: run `npx tsx -e 'import("./src/services/writing_style.ts").then(m=>console.log(JSON.stringify({pillar:m.pickContentPillar(),format:m.pickPostFormat()})))'`
    and follow the returned pillar and format guides. Do not choose them yourself.
-5. Write the post by INVOKING the `turkce-insani-yazar` skill (Skill tool). Mandatory: a draft
+5. Write the post by INVOKING the `deslop` skill (Skill tool, write-from-scratch mode). Headless rules: do NOT ask the preferences question (language `tr`, preset `post`); the brief is the news facts plus our angle and the rules below override the preset; working files go in a `calisma/` folder inside the run folder, never the repo root; all 5 gates must show GEÇTİ (at most 3 attempts), otherwise status `error` with the failed gate. You MUST call the Skill tool itself with skill `deslop` (a tool call, before writing any draft); reading its SKILL.md by hand does not count, the wrapper checks the log for the call. Mandatory: a draft
    written without that skill call is invalid. Rules: Turkish, first person, our angle on the
    news (what it means for a Turkish business, one practical step), name the source in the text
    (e.g. "Search Engine Roundtable'ın aktardığına göre"), no link unless the pillar is tanıtım,
@@ -87,7 +86,7 @@ The wrapper rejects the draft if that Opus check is missing from the run log.
    `model: "opus"`, mandatory) with the article URL, and ask it to also check that the first
    sentence is under 140 characters. Verdict handling:
    - YAYINLA/ONAY: done.
-   - DÜZELT: apply every fix through the `turkce-insani-yazar` skill again, then ask
+   - DÜZELT: apply every fix through the `deslop` skill again (scoped-edit mode), then ask
      `metin-bakis` (model opus) once more. If the second verdict is not ONAY, status `skip`,
      with one exception (Cenk 2026-11-26): if the second verdict finds the post text clean and
      every remaining finding is in the CARD text only, fix `card.html`, render and Read the PNG

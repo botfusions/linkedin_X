@@ -27,6 +27,6 @@ olgular: the facts the post may use, each with its source page (the checker veri
 - Do not put two posts from the same source page next to each other.
 
 ## Rules for the publisher
-- Use the text as written. Change it only to apply a metin-bakis finding, and then only through the `turkce-insani-yazar` skill. Never add facts that are not under `olgular`.
+- Use the text as written. Change it only to apply a metin-bakis finding, and then only through the `deslop` skill. Never add facts that are not under `olgular`.
 - Card: same template and steps as the news post (step 6 of the prompt), content from this post.
 - Queue posts are NOT auto-published: they go to Cenk's Telegram press, even while news posts run with `AUTO`.

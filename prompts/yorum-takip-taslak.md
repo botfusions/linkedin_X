@@ -19,7 +19,7 @@ If the comment has `kind: "reply_to_our_comment"` it is a reply to OUR comment o
    comments, sellers or self-promotion, comments by `author_badge` "Yazar" (that is us), emoji only,
    anything you cannot answer without inventing a fact. When unsure, skip. A skip is a normal result.
    Formal address (Cenk, 2026-12-10): when the author is Ertunç Koruç or Cihat Murat Yüksel, use "siz" and "Ertunç bey" / "Cihat bey" (agent.md reply section).
-3. If replying: write the reply by invoking the `turkce-insani-yazar` skill (agent.md rule 0).
+3. If replying: write the reply by invoking the `deslop` skill (Skill tool, write-from-scratch mode; agent.md rule 0). Headless rules: do NOT ask the preferences question (language `tr`, preset `post`); the reply rules below override the preset (no question at the end, no hashtags, short); put its working files in a `calisma/` folder inside the directory of the result file, never in the repo root; all 5 gates must show GEÇTİ (at most 3 attempts), otherwise write `error` with the failed gate. You MUST call the Skill tool itself with skill `deslop` (a tool call, before writing any draft); reading its SKILL.md by hand does not count, the wrapper checks the log for the call.
    Follow the "Replies to people who comment on OUR posts" rules: no question at the end, say
    politely whether we agree (never with the word "Katılıyorum"; vary the opening, see agent.md), one concrete proof point from OUR post or a named source in it,
    30-55 words, 3 sentences at most, no brand names, links, hashtags or emoji, no number that is
@@ -50,5 +50,5 @@ If the comment has `kind: "reply_to_our_comment"` it is a reply to OUR comment o
 
 ## Failure conditions
 Stop and write `error` when: the post record or text is missing, the comment file is not valid
-JSON, a tool call is denied, or the `turkce-insani-yazar` skill or `metin-bakis` cannot run.
+JSON, a tool call is denied, or the `deslop` skill or `metin-bakis` cannot run, or a deslop gate stays failed after 3 attempts.
 Do not work around a denial. Do not write the draft without running both steps.
