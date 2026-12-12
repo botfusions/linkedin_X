@@ -26,8 +26,8 @@ If the comment has `kind: "reply_to_our_comment"` it is a reply to OUR comment o
    not in the post or the comment. Do not invent a measurement or a client case.
 4. Check: call the `metin-bakis` agent with `model: "opus"`. Give it the post text, the comment,
    the draft and the reply rules. Read its `KARAR` line. If `DÜZELT`, apply its fixes (keep the
-   skill's style) and call `metin-bakis` (opus) AGAIN. Repeat until `KARAR: ONAY`, at most 3
-   rounds. After round 3 without ONAY, result is `error`. The wrapper only trusts the LAST verdict.
+   skill's style) and call `metin-bakis` (opus) AGAIN. Repeat until `KARAR: ONAY`, at most 2
+   rounds (Cenk, 2026-12-12: speed; fix everything the first verdict lists in one pass). After round 2 without ONAY, result is `error`. The wrapper only trusts the LAST verdict.
 5. Write `OUT` (JSON, nothing else in the file):
    - reply: `{"status":"ready","draft":"<text>","reason":""}`
    - skip: `{"status":"skip","draft":"","reason":"<one short sentence>"}`

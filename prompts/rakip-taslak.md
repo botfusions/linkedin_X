@@ -28,7 +28,7 @@ and `OUT=<result path>`.
    `deslop` skill (Skill tool, write-from-scratch mode, deslop skill step 1). Headless rules for it: do NOT ask the preferences question (language `tr`, preset `post`); the brief is the post facts plus our angle, and the comment rules above override the preset (60-120 words, never end with a question, no hashtags). Put its working files in a `calisma/` folder inside the directory of OUT, never in the repo root. All 5 gates must show GEÇTİ for each draft (at most 3 attempts); if a gate still fails after attempt 3, write `error` with the failed gate. Do not write from memory. (agent.md rule 0). Run it once per draft. You MUST call the Skill tool itself with skill `deslop` (a tool call, before writing any draft); reading its SKILL.md by hand does not count, the wrapper checks the log for the call.
 4. Check: call the `metin-bakis` agent with `model: "opus"` on the drafts. Give it the post text and the
    comment rules. Read its `KARAR` line. If `DÜZELT`, apply the fixes (keep the skill's style) and call
-   `metin-bakis` (opus) AGAIN. Repeat until `KARAR: ONAY`, at most 3 rounds. After round 3 without ONAY the
+   `metin-bakis` (opus) AGAIN. Repeat until `KARAR: ONAY`, at most 2 rounds (Cenk, 2026-12-12: speed; fix everything the first verdict lists in one pass). After round 2 without ONAY the
    result is `error`. The wrapper only trusts the LAST verdict.
 5. Write `OUT` (JSON, nothing else in the file):
    - drafts: `{"status":"ready","author":"<post author name>","headline":"<1 line: what the post claims>","drafts":["<A>","<B>"],"reason":""}`
