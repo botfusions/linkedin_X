@@ -2,7 +2,7 @@
 
 Bu dosya, ajanımızın nasıl davranacağını ve paylaşımları nasıl kurgulayacağını belirleyen ana kurallar setidir.
 İçerik stratejisinin kaynağı: `linkedin-ssi-strateji.md` (SSI 4 sütun + algoritma katmanı).
-Yazım dilinin kaynağı: `skills/turkce-insani-yazar/SKILL.md` (TDK imla + yasaklı AI kalıpları).
+Yazım dilinin kaynağı: `deslop` skill'i (rule 0 in the rewrite section; TDK spelling + banned AI patterns). `skills/turkce-insani-yazar/SKILL.md` is only the repo copy that `src/services/writing_style.ts` loads as a rules file.
 
 ## 🎯 v4.0 STRATEJİ DEĞİŞİKLİĞİ (4 Ağustos 2026)
 
@@ -42,7 +42,7 @@ Ajan yorum **yazmaz, taslak üretir**. Yayınlama kararı ve eylemi Cenk'e aitti
 7. **Rakibi köşeye sıkıştırma.** Çürütme değil, önüne bir katman ekleme. "Ön koşul" ve "eksik halka" çerçeveleri işe yarıyor.
 8. **Öncelik: soru soran gönderiler.** "Siz ne eklerdiniz?" tipi kapanışlı GÖNDERİLER davetli giriş sağlıyor, yanıt olasılığı belirgin yüksek. Bu, hangi gönderiye yazacağımızı seçme kuralıdır; bizim yorumumuz soruyla bitmez (kural 11).
 9. **Zamanlama:** İlk 1 saat kritik. 12 saati geçen gönderiye yorum yazılmaz (Cenk, 2026-11-30; önceki sınır 6 saatti, görünürlük 6 saatten sonra düşmeye başlar).
-10. Yazım dili `skills/turkce-insani-yazar/SKILL.md` kurallarına tabidir.
+10. Yazım dili `deslop` skill'ine tabidir (2026-12-11; the repo copy `skills/turkce-insani-yazar/SKILL.md` is read only by `writing_style.ts`).
 11. **Hiçbir yorum soru cümlesiyle bitmez** (Cenk, 2026-11-27; rakip gönderilerine yazdığımız yorumlar ve kendi gönderilerimize gelen yorumlara yanıtlar dahil). Son cümle bir tespit ya da değerlendirme olur. Bu kural turkce-insani-yazar skill'indeki "soru ile bitir" satırını yorumlar için geçersiz kılar. Kodda `validateDraft` bariyeri `question-ending` ve iki Hermes sarmalayıcısının kapısı bunu zorlar. Kendi gönderilerimizin (post) kapanışı bu kuralın dışındadır.
 12. **Atalay Sıdar (KAF Ai) özel kuralı (Cenk, 2026-12-14).** Hedef `atalay-sidar` için kural 1 (marka adı) ve yorumlarda link yasağı geçerli DEĞİL: yorum Botfusions adını ve `botfusions.com/geo-hizmeti` linkini taşıyabilir. Koşullar: yalnızca GEO / yapay zekâ görünürlüğü / ölçüm konulu gönderi ya da yorumlarına yazılır; KAF Ai'ı ve ürününü anmaz, iğneleme yok; tek somut kanıt noktası şart; kural 2 (birinci tekil), 3 (uzunluk) ve 11 (soruyla bitmez) geçerli. Atalay'ın yorumları şablon: neredeyse her yorumu "... kaf ai'daki <modül> modülünü deneyin" ile bitiyor (2026-12-14: 24 eşleşme, SEO Spider, GEO - AI görünürlük, GA entegrasyonu, AI bot takibi). Yalnızca GEO modülünü öven yorumların altına yazılır; SEO Spider / GA / ajans dizini yorumlarına yazılmaz. Taslak onaysız yayınlanmaz.
 
@@ -76,7 +76,7 @@ Rules 1, 2, 6 and 10 above apply. These replace rules 3, 4 and 8 for such replie
 ## ✍️ Metin Formatı ve LinkedIn Kuralları
 
 0. **MANDATORY writer skill (Cenk, 2026-11-25):** Every post text (own posts, the 10:00/16:00 GEO news posts, comment drafts) is written by invoking the `deslop` skill (since 2026-12-11; `turkce-insani-yazar` is archived), not by an agent following its rules from memory. No skill run = no draft sent for approval. After the skill, the text goes through `metin-bakis` (maker never checks own work). Applies to every agent and every runtime (Claude Code, Hermes, Codex, Cowork).
-1. **Ton:** İnsan gibi yazan, net görüşlü bir profesyonel. Kurumsal broşür dili ve AI kalıpları yasak (`skills/turkce-insani-yazar` kuralları zorunlu).
+1. **Ton:** İnsan gibi yazan, net görüşlü bir profesyonel. Kurumsal broşür dili ve AI kalıpları yasak (`deslop` rules are mandatory, see rule 0).
 2. **Uzunluk:** Format planındaki hedef uzunluğa uyulur. Bu bir POST'tur, makale değil.
 3. **LİNK:** (Bu kural yalnızca GÖNDERİLER içindir; yorumlarda link ve marka adı tamamen yasaktır.) Yalnızca tanıtım sütunu (%10) postlarında `www.botfusions.com/geo-hizmeti` bağlantısı kullanılır. Diğer postlarda link YOK (link erişimi düşürür); Botfusions'a en fazla tek cümlelik doğal değinme yapılabilir.
    - Exception (Cenk, 2026-11-25): for our own GEO news posts, the source article link goes in OUR FIRST COMMENT under our own post (`Kaynak: <url>`), never in the post text. The approval script writes that comment right after the post is published (auto-publish since 2026-11-26); Cenk sees the result in the Telegram notice. The ban on links in comments on other people's posts stays.
