@@ -84,9 +84,14 @@ export interface DraftValidation {
 
 /** Canonical eight post-generation barriers; safe to use without an LLM call. */
 export function validateDraft(text: string): DraftValidation {
+  return validateDraftWith(text, false);
+}
+
+/** allowBrand: Atalay Sıdar target only (agent.md rule 12); every other barrier stays. */
+export function validateDraftWith(text: string, allowBrand: boolean): DraftValidation {
   const failures: string[] = [];
   const t = text.trim();
-  const marka = containsBrandName(t);
+  const marka = allowBrand ? null : containsBrandName(t);
   if (marka) failures.push(`brand-name:${marka}`);
   if (/^(harika|muhte[şs]em|çok\s+değerli|emeğinize|elinize\s+sağlık|tebrik|süper)/i.test(t)) {
     failures.push("compliment-opening");

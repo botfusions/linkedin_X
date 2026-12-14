@@ -7,7 +7,7 @@
 import fs from "fs/promises";
 import dotenv from "dotenv";
 import { onayIste, mdSafe } from "./engagement_agent.js";
-import { validateDraft } from "./services/comment_writer.js";
+import { validateDraftWith } from "./services/comment_writer.js";
 
 dotenv.config();
 
@@ -20,12 +20,13 @@ export interface RakipIstegi {
   age_h: number;
   drafts: string[];
   lane?: string;
+  brand_ok?: boolean; // Cenk 2026-12-14: only the Atalay Sıdar target may carry the brand and link
 }
 
 /** Drafts that pass the brand/tone barrier, at most two. */
-export function gecenTaslaklar(drafts: string[]): { gecen: string[]; neden: string } {
-  const gecen = drafts.filter((t) => validateDraft(t).ok).slice(0, 2);
-  const neden = drafts.map((t) => validateDraft(t).failures.join(",")).join(" | ");
+export function gecenTaslaklar(drafts: string[], allowBrand = false): { gecen: string[]; neden: string } {
+  const gecen = drafts.filter((t) => validateDraftWith(t, allowBrand).ok).slice(0, 2);
+  const neden = drafts.map((t) => validateDraftWith(t, allowBrand).failures.join(",")).join(" | ");
   return { gecen, neden };
 }
 
@@ -47,7 +48,7 @@ async function main(): Promise<void> {
   const file = process.argv[2];
   if (!file) throw new Error("usage: tsx src/rakip_onay_gonder.ts <istek.json>");
   const r = JSON.parse(await fs.readFile(file, "utf-8")) as RakipIstegi;
-  const { gecen, neden } = gecenTaslaklar(r.drafts || []);
+  const { gecen, neden } = gecenTaslaklar(r.drafts || [], r.brand_ok === true);
   if (!gecen.length) {
     console.log(JSON.stringify({ status: "rejected", reason: `validator:${neden}` }));
     process.exitCode = 3; // the wrapper marks the post seen and tells Cenk
