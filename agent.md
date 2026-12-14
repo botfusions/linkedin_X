@@ -98,3 +98,7 @@ Rules 1, 2, 6 and 10 above apply. These replace rules 3, 4 and 8 for such replie
 - **Karakter Güvenliği:** 3000 karakter sınırına kadar içerik üretilebilir, `ugcPosts` ile kesilme yaşanmaz.
 - **Düzeltme Kaydı:** 18 Nisan 2026 itibariyle `/rest/posts` yerine `ugcPosts` + `registerUpload` akışı kalıcı hale getirilmiştir.
 - **Browser tabs (Cenk, 2026-11-30):** Every tab an agent opens is closed as soon as its job is done. At most 6 tabs are open at once. Work goes in batches: finish and close the first 6, then open the next 6 (7th-12th), and so on. Never open more than 6 in parallel; the Mac slows down.
+
+## Data retention (Cenk, 2026-12-14)
+
+Run folders under `data/` (`post-taslak`, `rakip-takip/runs`, `yorum-takip`, `ertunc-takip/runs`, `atalay-takip/runs`, `geo-rapor/runs`) are kept 30 days by folder-name date, then deleted, not archived: they hold commenter data (KVKK). `python3 scripts/prune-runs.py` lists them; `--apply` deletes. Approval records and state files are never pruned. No scheduled job runs it; it is run by hand.
