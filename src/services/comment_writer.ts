@@ -96,8 +96,8 @@ export function validateDraftWith(text: string, allowBrand: boolean): DraftValid
   if (/^(harika|muhte[şs]em|çok\s+değerli|emeğinize|elinize\s+sağlık|tebrik|süper)/i.test(t)) {
     failures.push("compliment-opening");
   }
-  // "bey" is allowed: men are addressed as "<Name> Bey" (Cenk, 2026-12-14, courtesy rule); the other honorifics stay blocked
-  if (/\b\w+\s+(hanım|beyefendi|hanımefendi)\b/i.test(t)) {
+  // "<Name> Bey" and "<Name> Hanım" are allowed (Cenk, 2026-12-14, courtesy rule); the ornate forms stay blocked
+  if (/\b\w+\s+(beyefendi|hanımefendi)\b/i.test(t)) {
     failures.push("name-address");
   }
   if (/(belki\s+de|gözlemlediğim\s+kadarıyla|diye\s+düşünüyorum|kanaatimce|bir\s+nevi|maalesef)/i.test(t)) {
