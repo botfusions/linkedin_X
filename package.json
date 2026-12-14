@@ -18,6 +18,7 @@
     "feedback:test": "tsx src/feedback_loop_validator.ts",
     "runtime:guard": "node scripts/linkedin-runtime-guard.mjs",
     "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/*.test.mjs",
     "geo:linkedin": "node scripts/geo-linkedin-trial.mjs",
     "geo:test": "node --test scripts/geo-linkedin-trial.test.mjs",
     "geo:remote": "bash scripts/geo-remote.sh",

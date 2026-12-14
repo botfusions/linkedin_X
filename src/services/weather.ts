@@ -1,6 +1,5 @@
 import axios from "axios";
 
-const API_KEY = "ffa46b54699fda28daadd1451271e720";
 
 export interface IstanbulWeatherData {
   city: string;
@@ -69,6 +68,9 @@ async function fetchWeatherRaw(): Promise<any> {
     return weatherCache.data;
   }
 
+  // Read at call time so dotenv has loaded regardless of import order.
+  const API_KEY = process.env.OPENWEATHER_API_KEY;
+  if (!API_KEY) throw new Error("OPENWEATHER_API_KEY is not set (.env)");
   const url = `https://api.openweathermap.org/data/2.5/weather?q=Istanbul&appid=${API_KEY}&units=metric&lang=tr`;
   try {
     const response = await axios.get(url);
